@@ -34,6 +34,12 @@ jobs:
           # is provided here — the env section of the workflow is the
           # documented way to pass build vars in this deployment method.
           VITE_API_URL: "https://fiscalhost-inteligente-gbh8d8aacqecfdfd.westus-01.azurewebsites.net/api"
+          # Groq service key: read from a repository secret (Settings >
+          # Secrets and variables > Actions) so it never appears in the
+          # YAML. Note: Vite inlines VITE_* into the public bundle, so the
+          # key is still visible to anyone with browser DevTools — client
+          # keys are never truly secret; a backend proxy is the real fix.
+          VITE_GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_POLITE_TREE_03403EF1E }}
           repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for Github integrations (i.e. PR comments)
