@@ -28,6 +28,12 @@ jobs:
         # plus this env var cover every npm invocation in the build container.
         env:
           NPM_CONFIG_LEGACY_PEER_DEPS: "true"
+          # Vite inlines VITE_* vars at build time. SWA application settings
+          # are not injected into this GitHub-hosted build container (a
+          # re-run produced an identical bundle without them), so the value
+          # is provided here — the env section of the workflow is the
+          # documented way to pass build vars in this deployment method.
+          VITE_API_URL: "https://fiscalhost-inteligente-gbh8d8aacqecfdfd.westus-01.azurewebsites.net/api"
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_POLITE_TREE_03403EF1E }}
           repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for Github integrations (i.e. PR comments)
