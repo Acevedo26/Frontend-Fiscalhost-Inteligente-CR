@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../../components/common/Button';
 import { Badge } from '../../../components/common/Badge';
@@ -17,6 +17,8 @@ import './Impuestos.css';
 const formatCurrency = (n: number) =>
   new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC', minimumFractionDigits: 0 }).format(n);
 
+const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
+
 export const Impuestos: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'iva' | 'renta'>('iva');
   const [regimenActivo, setRegimenActivo] = useState<'CAPITAL' | 'UTILIDADES'>('CAPITAL');
@@ -28,8 +30,25 @@ export const Impuestos: React.FC = () => {
     tipo: 'debito',
   });
 
-  const { data: dashboardData } = useDashboard();
+  const now = new Date();
+  const [periodo, setPeriodo] = useState<{ anio: number; mes: number }>({
+    anio: now.getFullYear(),
+    mes: now.getMonth() + 1,
+  });
+
+  const { fechaInicio, fechaFin } = useMemo(() => {
+    const mes = String(periodo.mes).padStart(2, '0');
+    const ultimoDia = new Date(periodo.anio, periodo.mes, 0).getDate();
+    return {
+      fechaInicio: `${periodo.anio}-${mes}-01T00:00:00`,
+      fechaFin: `${periodo.anio}-${mes}-${String(ultimoDia).padStart(2, '0')}T23:59:59`,
+    };
+  }, [periodo]);
+
+  const { data: dashboardData } = useDashboard(fechaInicio, fechaFin);
   const metrics = dashboardData?.metricas;
+  const periodoLabel = `${MESES[periodo.mes - 1]} ${periodo.anio}`;
+  const aniosDisponibles = Array.from({ length: 5 }, (_, i) => now.getFullYear() - i);
 
   // Datos fiscales del mismo origen que el dashboard; no se muestran valores simulados.
   const ingresos = metrics?.ingresosBrutos ?? 0;
@@ -61,7 +80,7 @@ export const Impuestos: React.FC = () => {
     const regimenValor = r === 'CAPITAL' ? 'CAPITAL_INMOBILIARIO' : 'UTILIDADES';
     setIsAplicandoRegimen(true);
     try {
-      await ImpuestosService.cambiarRegimen(regimenValor, 2026, 4);
+      await ImpuestosService.cambiarRegimen(regimenValor, periodo.anio, periodo.mes);
     } catch {
       // Response handled by Axios interceptor
     } finally {
@@ -82,6 +101,27 @@ export const Impuestos: React.FC = () => {
           <p>Calcula y gestiona tus obligaciones tributarias</p>
         </div>
         <div className="page-actions">
+          <div className="periodo-selector">
+            <label htmlFor="periodo-mes">Período</label>
+            <select
+              id="periodo-mes"
+              value={periodo.mes}
+              onChange={e => setPeriodo(p => ({ ...p, mes: Number(e.target.value) }))}
+            >
+              {MESES.map((m, i) => (
+                <option key={m} value={i + 1}>{m}</option>
+              ))}
+            </select>
+            <select
+              aria-label="Año del período"
+              value={periodo.anio}
+              onChange={e => setPeriodo(p => ({ ...p, anio: Number(e.target.value) }))}
+            >
+              {aniosDisponibles.map(y => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+          </div>
           <Button variant="primary" onClick={() => setShowBorrador(true)} disabled={pendientesBloqueo}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 18, height: 18 }}>
               <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
@@ -128,6 +168,7 @@ export const Impuestos: React.FC = () => {
           ingresos={ingresos} debitoFiscal={debitoFiscal}
           creditoFiscal={creditoFiscal} ivaNeto={ivaNeto}
           saldoAFavor={saldoAFavor} formatCurrency={formatCurrency}
+          periodoLabel={periodoLabel}
           onVerDetalleDebito={() => setDetalleIvaModal({ isOpen: true, tipo: 'debito' })}
           onVerDetalleCredito={() => setDetalleIvaModal({ isOpen: true, tipo: 'credito' })}
         />
@@ -148,7 +189,15 @@ export const Impuestos: React.FC = () => {
 
       <RetroactivaCard />
 
-      <BorradorModal isOpen={showBorrador} onClose={() => setShowBorrador(false)} activeTab={activeTab} borradorIVA={borradorIVA} />
+      <BorradorModal
+        isOpen={showBorrador}
+        onClose={() => setShowBorrador(false)}
+        activeTab={activeTab}
+        borradorIVA={borradorIVA}
+        anio={periodo.anio}
+        mes={periodo.mes}
+        periodoLabel={periodoLabel}
+      />
 
       <ComparativaModal
         isOpen={showComparativa} onClose={() => setShowComparativa(false)} ingresosRenta={ingresosRenta}
