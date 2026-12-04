@@ -15,13 +15,19 @@ interface BorradorModalProps {
   onClose: () => void;
   activeTab: 'iva' | 'renta';
   borradorIVA: BorradorItem[];
+  anio: number;
+  mes: number;
+  periodoLabel: string;
 }
 
 export const BorradorModal: React.FC<BorradorModalProps> = ({
   isOpen,
   onClose,
   activeTab,
-  borradorIVA
+  borradorIVA,
+  anio,
+  mes,
+  periodoLabel,
 }) => {
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
@@ -39,7 +45,7 @@ export const BorradorModal: React.FC<BorradorModalProps> = ({
       `ADMINISTRACION TRIBUTARIA VIRTUAL (ATV / TRIBU-CR)`,
       `BORRADOR OFICIAL DE LIQUIDACION TRIBUTARIA: FORMULARIO ${formCode}`,
       `Fecha de emision: ${new Date().toLocaleDateString('es-CR')}`,
-      `Periodo: Abril 2026`,
+      `Periodo: ${periodoLabel}`,
       `============================================================`,
       '',
       ...borradorIVA.map(item => `${item.campo.padEnd(45, '.')} : ${item.valor}`),
@@ -54,7 +60,7 @@ export const BorradorModal: React.FC<BorradorModalProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `Borrador_${formCode}_Abril_2026.txt`;
+    link.download = `Borrador_${formCode}_${anio}_${String(mes).padStart(2, '0')}.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -71,7 +77,7 @@ export const BorradorModal: React.FC<BorradorModalProps> = ({
       <div className="borrador-modal">
         <div className="borrador-estado">
           <Badge variant="success">Datos completos</Badge>
-          <span>Período: Abril 2026</span>
+          <span>Período: {periodoLabel}</span>
         </div>
         <p className="borrador-instruccion">Copia cada sección y pégala directamente en OVi (ATV).</p>
         <div className="borrador-campos">
@@ -91,7 +97,7 @@ export const BorradorModal: React.FC<BorradorModalProps> = ({
         <div className="modal-actions">
           <Button variant="secondary" onClick={onClose}>Cerrar</Button>
           <Button variant="primary" onClick={handleDescargarBorrador}>
-            <Download size={16} /> Descargar borrador PDF
+            <Download size={16} /> Descargar borrador
           </Button>
         </div>
       </div>
