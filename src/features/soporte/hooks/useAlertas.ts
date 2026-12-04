@@ -12,12 +12,26 @@ export const useAlertas = () => {
       queryClient.invalidateQueries({ queryKey: ['alertas'] });
     },
   });
+  const alertas = query.data || [];
+
+  const marcarTodasLeidas = async () => {
+    const pendientes = alertas.filter((alerta) => !alerta.fechaLectura);
+    if (pendientes.length === 0) return;
+    try {
+      await Promise.all(pendientes.map((alerta) => AlertasService.marcarLeida(alerta.alertaId)));
+    } finally {
+      await queryClient.invalidateQueries({ queryKey: ['alertas'] });
+    }
+  };
+
   return {
-    alertas: query.data || [],
+    alertas,
+    noLeidas: alertas.filter((alerta) => !alerta.fechaLectura).length,
     isLoading: query.isLoading,
     isError: query.isError,
     error: query.error,
     marcarLeida: marcarLeidaMutation.mutate,
+    marcarTodasLeidas,
     isMarkingLeida: marcarLeidaMutation.isPending,
   };
 };
