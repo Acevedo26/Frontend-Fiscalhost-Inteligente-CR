@@ -33,18 +33,21 @@ export const DashboardChart: React.FC<DashboardChartProps> = ({ hasData = false,
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [hiddenLines, setHiddenLines] = useState<Set<string>>(new Set());
 
+  // Series reales que expone GET /api/dashboard (evolucionMensual).
+  // No se inventa "Gastos": el backend no envía gastos por mes todavía.
   const baseData = (evolutionData ?? []).map(d => ({
     mes: MESES[d.mes - 1] || `M${d.mes}`,
+    anio: d.anio,
     ingresos: d.ingresosBrutos,
-    gastos: d.impuestosEstimados,
-    obligaciones: d.ivaRetenido + d.rentaEstimada,
+    iva: d.ivaRetenido,
+    renta: d.rentaEstimada,
   }));
 
   const chartData = periodo === '6' ? baseData.slice(-6) : baseData;
 
   const maxFromData = Math.max(
     10000,
-    ...chartData.map(d => Math.max(d.ingresos, d.gastos, d.obligaciones))
+    ...chartData.map(d => Math.max(d.ingresos, d.iva, d.renta))
   );
   const MAX_VAL = Math.ceil(maxFromData / 100000) * 100000 || 450000;
   const Y_TICKS = [0, MAX_VAL * 0.25, MAX_VAL * 0.5, MAX_VAL * 0.75, MAX_VAL];
@@ -53,7 +56,7 @@ export const DashboardChart: React.FC<DashboardChartProps> = ({ hasData = false,
     chartData.length > 1 ? PAD_L + (i / (chartData.length - 1)) * PLOT_W : PAD_L + PLOT_W / 2;
   const toY = (v: number) => PAD_T + PLOT_H - (v / MAX_VAL) * PLOT_H;
 
-  const buildPath = (key: 'ingresos' | 'gastos' | 'obligaciones') =>
+  const buildPath = (key: 'ingresos' | 'iva' | 'renta') =>
     chartData
       .map((d, i) => `${i === 0 ? 'M' : 'L'} ${toX(i).toFixed(1)} ${toY(d[key]).toFixed(1)}`)
       .join(' ');
@@ -66,8 +69,8 @@ export const DashboardChart: React.FC<DashboardChartProps> = ({ hasData = false,
 
   const lines = [
     { key: 'ingresos', label: 'Ingresos', color: 'var(--color-accent)' },
-    { key: 'gastos', label: 'Gastos', color: 'var(--color-danger)' },
-    { key: 'obligaciones', label: 'Obligaciones fiscales', color: 'var(--color-info)' },
+    { key: 'iva', label: 'IVA neto', color: 'var(--color-danger)' },
+    { key: 'renta', label: 'Renta estimada', color: 'var(--color-info)' },
   ] as const;
 
   return (
@@ -226,7 +229,7 @@ export const DashboardChart: React.FC<DashboardChartProps> = ({ hasData = false,
                       right: alignRight ? `${100 - pct}%` : 'auto',
                     }}
                   >
-                    <span className="chart-tooltip-mes">{d.mes} 2026</span>
+                    <span className="chart-tooltip-mes">{d.mes} {d.anio}</span>
                     {!hiddenLines.has('ingresos') && (
                       <span className="chart-tooltip-row">
                         <span
@@ -236,22 +239,22 @@ export const DashboardChart: React.FC<DashboardChartProps> = ({ hasData = false,
                         Ingresos: <strong>{formatCurrency(d.ingresos)}</strong>
                       </span>
                     )}
-                    {!hiddenLines.has('gastos') && (
+                    {!hiddenLines.has('iva') && (
                       <span className="chart-tooltip-row">
                         <span
                           className="chart-tooltip-dot"
                           style={{ background: 'var(--color-danger)' }}
                         />
-                        Gastos: <strong>{formatCurrency(d.gastos)}</strong>
+                        IVA neto: <strong>{formatCurrency(d.iva)}</strong>
                       </span>
                     )}
-                    {!hiddenLines.has('obligaciones') && (
+                    {!hiddenLines.has('renta') && (
                       <span className="chart-tooltip-row">
                         <span
                           className="chart-tooltip-dot"
                           style={{ background: 'var(--color-info)' }}
                         />
-                        Obligaciones: <strong>{formatCurrency(d.obligaciones)}</strong>
+                        Renta estimada: <strong>{formatCurrency(d.renta)}</strong>
                       </span>
                     )}
                   </div>
