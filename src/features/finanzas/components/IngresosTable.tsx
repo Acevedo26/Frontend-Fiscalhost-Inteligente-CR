@@ -44,6 +44,15 @@ export const IngresosTable: React.FC<IngresosTableProps> = ({ activeTab, list, o
             </tr>
           </thead>
           <tbody>
+            {list.length === 0 && (
+              <tr>
+                <td colSpan={activeTab === 'ingresos' ? 6 : 5} className="text-center">
+                  {activeTab === 'ingresos'
+                    ? 'No hay ingresos registrados para mostrar.'
+                    : 'No hay gastos registrados para mostrar.'}
+                </td>
+              </tr>
+            )}
             {list.map((tx) => (
               <tr key={tx.id}>
                 <td className="cell-date">{tx.fecha}</td>

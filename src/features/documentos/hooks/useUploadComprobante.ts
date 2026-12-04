@@ -16,6 +16,8 @@ export const useUploadComprobante = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['gastos'] });
+      queryClient.invalidateQueries({ queryKey: ['transacciones'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });
 };
