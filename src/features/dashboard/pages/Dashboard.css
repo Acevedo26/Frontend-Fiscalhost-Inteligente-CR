@@ -301,6 +301,7 @@
 
 .alert-item-high   { background-color: rgba(201,112,112,0.07); border-left-color: var(--color-danger); }
 .alert-item-medium { background-color: rgba(212,168,83,0.07);  border-left-color: var(--color-warning); }
+.alert-item-low    { background-color: rgba(125,154,140,0.07); border-left-color: var(--color-success); }
 
 .alert-icon-wrap {
   width: 36px;
@@ -315,6 +316,7 @@
 
 .alert-icon-high   { background-color: var(--color-danger); }
 .alert-icon-medium { background-color: var(--color-warning); }
+.alert-icon-low    { background-color: var(--color-success); }
 
 .alert-content {
   display: flex;
@@ -332,6 +334,18 @@
   font-size: var(--text-xs);
   color: var(--color-text-secondary);
   line-height: 1.4;
+}
+
+.alerts-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.alert-empty {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  padding: var(--space-sm) 0;
 }
 
 /* ── Gráfico de líneas ── */

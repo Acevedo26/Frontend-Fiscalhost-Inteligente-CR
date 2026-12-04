@@ -46,3 +46,12 @@ export const useActividades = (enabled = true) => {
     retry: false,
   });
 };
+
+export const usePreferenciasNotificacion = (enabled = true) => {
+  return useQuery({
+    queryKey: ['preferencias-notificacion'],
+    queryFn: () => ConfiguracionService.getPreferenciasNotificacion(),
+    enabled,
+    retry: false,
+  });
+};

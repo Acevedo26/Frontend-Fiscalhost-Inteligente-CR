@@ -23,6 +23,7 @@ import {
   TrendingDown,
 } from 'lucide-react';
 import { useAuthContext } from '../../features/auth/context/AuthContext';
+import { useAlertas } from '../../features/soporte/hooks/useAlertas';
 import './Sidebar.css';
 
 interface MenuItem {
@@ -42,7 +43,7 @@ const menuItems: MenuItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={20} />, path: '/' },
   { id: 'ingresos', label: 'Mis Ingresos', icon: <DollarSign size={20} />, path: '/ingresos' },
   { id: 'impuestos', label: 'Centro de Cálculo', icon: <Calculator size={20} />, path: '/impuestos' },
-  { id: 'alertas', label: 'Alertas', icon: <Bell size={20} />, path: '/alertas', badge: 2 },
+  { id: 'alertas', label: 'Alertas', icon: <Bell size={20} />, path: '/alertas' },
   { id: 'reportes', label: 'Reportes', icon: <FileText size={20} />, path: '/reportes' },
   { id: 'simulador', label: 'Simulador', icon: <FlaskConical size={20} />, path: '/simulador' },
   { id: 'comprobantes', label: 'Comprobantes', icon: <Receipt size={20} />, path: '/comprobantes' },
@@ -55,6 +56,7 @@ const menuItems: MenuItem[] = [
 export const Sidebar: FC<SidebarProps> = ({ isOpen = true, onClose }) => {
   const [collapsed, setCollapsed] = useState(false);
   const { user } = useAuthContext();
+  const { noLeidas } = useAlertas();
 
   const getInitials = (name?: string): string => {
     if (!name) return 'UF';
@@ -95,30 +97,35 @@ export const Sidebar: FC<SidebarProps> = ({ isOpen = true, onClose }) => {
         </div>
 
         <nav className="sidebar-nav">
-          {menuItems.map((item) => (
-            <NavLink
-              key={item.id}
-              to={item.path}
-              className={({ isActive }) =>
-                `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`
-              }
-              onClick={() => {
-                if (window.innerWidth < 768 && onClose) {
-                  onClose();
+          {menuItems.map((item) => {
+            const badge = item.id === 'alertas' ? noLeidas : item.badge;
+            return (
+              <NavLink
+                key={item.id}
+                to={item.path}
+                className={({ isActive }) =>
+                  `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`
                 }
-              }}
-            >
-              <span className="sidebar-link-icon">{item.icon}</span>
-              {!collapsed && (
-                <>
-                  <span className="sidebar-link-label">{item.label}</span>
-                  {item.badge && (
-                    <span className="sidebar-link-badge">{item.badge}</span>
-                  )}
-                </>
-              )}
-            </NavLink>
-          ))}
+                onClick={() => {
+                  if (window.innerWidth < 768 && onClose) {
+                    onClose();
+                  }
+                }}
+              >
+                <span className="sidebar-link-icon">{item.icon}</span>
+                {!collapsed && (
+                  <>
+                    <span className="sidebar-link-label">{item.label}</span>
+                    {badge && badge > 0 && (
+                      <span className="sidebar-link-badge">
+                        {badge > 99 ? '99+' : badge}
+                      </span>
+                    )}
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
         </nav>
 
         <div className="sidebar-footer">
