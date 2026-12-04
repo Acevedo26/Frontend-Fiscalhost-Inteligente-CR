@@ -15,7 +15,7 @@ export interface CrearOperacionDto {
   moneda?: "CRC" | "USD";
   /** @default true — pendiente de exponer en la UI */
   esDeducibleRenta?: boolean;
-  /** @default true — pendiente de exponer en la UI */
+  /** @default false — un gasto manual sin comprobante no acredita IVA */
   esCreditoFiscalValido?: boolean;
   /** @default 'General' — pendiente de exponer en la UI */
   tipoGasto?: string;
@@ -116,7 +116,7 @@ export const FinanzasService = {
         moneda: data.moneda ?? MONEDA_CRC,
         tipoGasto: data.tipoGasto ?? TIPO_GASTO_DEFAULT,
         esDeducibleRenta: data.esDeducibleRenta ?? true,
-        esCreditoFiscalValido: data.esCreditoFiscalValido ?? true,
+        esCreditoFiscalValido: data.esCreditoFiscalValido ?? false,
       });
       return res.data;
     }

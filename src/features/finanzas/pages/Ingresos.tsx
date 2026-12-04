@@ -143,6 +143,8 @@ export const Ingresos: React.FC = () => {
       setImportState('done');
 
       await queryClient.invalidateQueries({ queryKey: ['transacciones'] });
+      await queryClient.invalidateQueries({ queryKey: ['gastos'] });
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       await showSuccess(
         'Importación Exitosa',
         `Se han importado ${okCount} reservas de ${selectedPlatform} correctamente.`
@@ -216,6 +218,8 @@ export const Ingresos: React.FC = () => {
       }
 
       await queryClient.invalidateQueries({ queryKey: ['transacciones'] });
+      await queryClient.invalidateQueries({ queryKey: ['gastos'] });
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       await showSuccess(
         'Registro Creado',
         `${activeTab === 'ingresos' ? 'El ingreso' : 'El gasto'} ha sido guardado exitosamente.`
@@ -295,6 +299,8 @@ export const Ingresos: React.FC = () => {
       }
 
       await queryClient.invalidateQueries({ queryKey: ['transacciones'] });
+      await queryClient.invalidateQueries({ queryKey: ['gastos'] });
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       await showSuccess(
         'Modificación Exitosa',
         'El registro ha sido actualizado y auditado conforme a la Ley 8968.'
@@ -341,6 +347,8 @@ export const Ingresos: React.FC = () => {
       );
 
       await queryClient.invalidateQueries({ queryKey: ['transacciones'] });
+      await queryClient.invalidateQueries({ queryKey: ['gastos'] });
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       await showSuccess(
         'Reclasificación Exitosa',
         'La clasificación tributaria ha sido actualizada conforme a las normativas de Hacienda.'
@@ -385,6 +393,8 @@ export const Ingresos: React.FC = () => {
       }
 
       await queryClient.invalidateQueries({ queryKey: ['transacciones'] });
+      await queryClient.invalidateQueries({ queryKey: ['gastos'] });
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       await showSuccess('Transacción Eliminada', 'El registro ha sido eliminado del sistema.');
     } catch (err: any) {
       // If error occurs, inform user

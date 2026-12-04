@@ -148,7 +148,7 @@ export const Mora: React.FC = () => {
       <div className="page-header">
         <div>
           <h1>Mora e Intereses</h1>
-          <p>Consulta tus obligaciones tributarias vencidas y el cálculo oficial de intereses moratorios (HU-012)</p>
+          <p>Consulta tus obligaciones tributarias vencidas y el cálculo oficial de intereses moratorios</p>
         </div>
         <div className="corte-selector">
           <label>Fecha de corte</label>
