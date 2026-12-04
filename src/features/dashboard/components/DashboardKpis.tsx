@@ -17,7 +17,7 @@ export const DashboardKpis: React.FC<DashboardKpisProps> = ({ metrics }) => {
       label: 'Ingresos Brutos',
       value: formatCurrency(metrics?.ingresosBrutos ?? 0),
       status: 'neutral',
-      subtitle: 'Acumulado 2026',
+      subtitle: 'Acumulado',
       icon: <DollarSign size={18} />,
     },
     {
@@ -25,7 +25,7 @@ export const DashboardKpis: React.FC<DashboardKpisProps> = ({ metrics }) => {
       label: 'IVA Retenido',
       value: formatCurrency(metrics?.ivaRetenido ?? 0),
       status: 'danger',
-      subtitle: 'Vence en 3 días',
+      subtitle: 'Acumulado',
       icon: <Receipt size={18} />,
     },
     {

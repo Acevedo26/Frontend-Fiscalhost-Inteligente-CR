@@ -28,6 +28,10 @@ export const ConfiguracionService = {
   guardarPreferenciasNotificacion: async (canalAlertas: "CORREO" | "PLATAFORMA" | "AMBOS") => {
     const res = await apiClient.put('/usuarios/me/preferencias-notificacion', { canalAlertas });
     return res.data;
+  },
+  getPreferenciasNotificacion: async (): Promise<{ canalAlertas: "CORREO" | "PLATAFORMA" | "AMBOS" }> => {
+    const res = await apiClient.get('/usuarios/me/preferencias-notificacion', { skipGlobalAlert: true });
+    return res.data;
   }
 };
 export const LlaveCriptograficaService = {

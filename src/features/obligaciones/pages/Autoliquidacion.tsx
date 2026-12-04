@@ -326,7 +326,7 @@ export const  Autoliquidacion: React.FC = () => {
 
           <div style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem', flexDirection: 'column' }}>
             <Button variant="outline" fullWidth onClick={handleVerificarEnBackend} disabled={calcularSancionMutation.isPending}>
-              {calcularSancionMutation.isPending ? 'Verificando...' : 'Verificar cálculo oficial en Backend'}
+              {calcularSancionMutation.isPending ? 'Verificando...' : 'Verificar cálculo oficial'}
             </Button>
 
             {tipo === 'inscripcion' && (

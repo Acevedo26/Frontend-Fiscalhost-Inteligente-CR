@@ -25,6 +25,11 @@ export const Alertas: React.FC = () => {
   
   const getPrioridadString = (prioridad: number) => prioridadMap[prioridad] || 'BAJA';
 
+  // El backend serializa TipoAlerta como string ("VENCIMIENTO_3_DIAS"),
+  // por eso se compara por prefijo/valor y no por el ordinal numérico.
+  const esVencimiento = (tipoAlerta: string) => tipoAlerta.startsWith('VENCIMIENTO');
+  const esRecordatorio = (tipoAlerta: string) => tipoAlerta === 'LLAVE_POR_VENCER';
+
   const alertasFiltradas = filtroPrioridad === 'TODAS' 
     ? alertas 
     : alertas.filter((a: AlertaDto) => getPrioridadString(a.prioridad) === filtroPrioridad);
@@ -62,8 +67,8 @@ export const Alertas: React.FC = () => {
     for (let dia = 1; dia <= diasEnMes; dia++) {
       const fechaISO = `${anio}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
       const alertasDelDia = alertasPorFecha[fechaISO] || [];
-      const tieneVencimiento = alertasDelDia.some(a => a.tipoAlerta === 1);
-      const tieneRecordatorio = alertasDelDia.some(a => a.tipoAlerta === 2);
+      const tieneVencimiento = alertasDelDia.some(a => esVencimiento(a.tipoAlerta));
+      const tieneRecordatorio = alertasDelDia.some(a => esRecordatorio(a.tipoAlerta));
       const esHoy = esMesActual && dia === hoy.getDate();
 
       celdas.push(
@@ -144,9 +149,9 @@ export const Alertas: React.FC = () => {
               return (
                 <div key={a.alertaId} className={`alerta-item alerta-prioridad-${prio.toLowerCase()} ${a.fechaLectura ? 'alerta-leida' : ''}`}>
                   <div className="alerta-icon">
-                    {a.tipoAlerta === 1 && <Calendar size={20} />}
-                    {a.tipoAlerta === 2 && <TriangleAlert size={20} />}
-                    {a.tipoAlerta !== 1 && a.tipoAlerta !== 2 && <Info size={20} />}
+                    {esVencimiento(a.tipoAlerta) && <Calendar size={20} />}
+                    {esRecordatorio(a.tipoAlerta) && <TriangleAlert size={20} />}
+                    {!esVencimiento(a.tipoAlerta) && !esRecordatorio(a.tipoAlerta) && <Info size={20} />}
                   </div>
                        <div className="alerta-content">
                     <div className="alerta-top">
@@ -162,7 +167,7 @@ export const Alertas: React.FC = () => {
                     </div>
                     <p className="alerta-mensaje" style={a.fechaLectura ? { opacity: 0.6 } : {}}>{a.mensaje}</p>
                     {a.fechaProgramada && (
-                      <span className="alerta-fecha">Vence: {new Date(a.fechaProgramada).toLocaleDateString('es-CR')}</span>
+                      <span className="alerta-fecha">Programada: {new Date(a.fechaProgramada).toLocaleDateString('es-CR')}</span>
                     )}
                   </div>
                   {!a.fechaLectura && (

@@ -6,11 +6,25 @@
 
 import { useState } from 'react';
 import type { FC, KeyboardEvent } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { useAuthContext } from '../../features/auth/context/AuthContext';
+import { useAlertas } from '../../features/soporte/hooks/useAlertas';
 import { showToast, showConfirm } from '../../utils/alerts';
 import './Header.css';
+
+const formatRelativeTime = (iso: string): string => {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const diffMinutes = Math.floor((Date.now() - date.getTime()) / 60000);
+  if (diffMinutes < 1) return 'Ahora';
+  if (diffMinutes < 60) return `Hace ${diffMinutes} min`;
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24) return `Hace ${diffHours} h`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays < 30) return `Hace ${diffDays} d`;
+  return date.toLocaleDateString('es-CR');
+};
 
 interface HeaderProps {
   onMenuClick?: () => void;
@@ -21,12 +35,11 @@ export const Header: FC<HeaderProps> = ({ onMenuClick }) => {
   const [showProfile, setShowProfile] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const location = useLocation();
+  const navigate = useNavigate();
   const { logout } = useAuth();
+  const { alertas, noLeidas, marcarTodasLeidas } = useAlertas();
 
-  const [notifications, setNotifications] = useState([
-    { id: 1, title: 'D-104 vence en 3 días', message: 'Genera tu borrador antes del vencimiento', time: '2h ago' },
-    { id: 2, title: 'IVA Pendiente', message: 'Tienes ₡125,000 por pagar', time: '1d ago' },
-  ]);
+  const notificaciones = alertas.filter((alerta) => !alerta.fechaLectura).slice(0, 5);
 
   const { user } = useAuthContext();
 
@@ -65,13 +78,17 @@ export const Header: FC<HeaderProps> = ({ onMenuClick }) => {
     }
   };
 
-  const handleMarkAllRead = () => {
-    if (notifications.length === 0) {
+  const handleMarkAllRead = async () => {
+    if (noLeidas === 0) {
       showToast('No tiene notificaciones pendientes', 'info');
       return;
     }
-    setNotifications([]);
-    showToast('Todas las notificaciones han sido marcadas como leídas', 'success');
+    try {
+      await marcarTodasLeidas();
+      showToast('Todas las notificaciones han sido marcadas como leídas', 'success');
+    } catch {
+      // Handled by global Axios interceptor
+    }
   };
 
   const handleLogoutClick = async () => {
@@ -131,8 +148,8 @@ export const Header: FC<HeaderProps> = ({ onMenuClick }) => {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" />
             </svg>
-            {notifications.length > 0 && (
-              <span className="header-action-badge">{notifications.length}</span>
+            {noLeidas > 0 && (
+              <span className="header-action-badge">{noLeidas > 99 ? '99+' : noLeidas}</span>
             )}
           </button>
 
@@ -195,19 +212,27 @@ export const Header: FC<HeaderProps> = ({ onMenuClick }) => {
             </button>
           </div>
           <div className="header-notifications-list">
-            {notifications.length === 0 ? (
+            {notificaciones.length === 0 ? (
               <div style={{ padding: '1rem', textAlign: 'center', color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
                 No hay notificaciones pendientes
               </div>
             ) : (
-              notifications.map((notif) => (
-                <div key={notif.id} className="header-notification-item">
+              notificaciones.map((notif) => (
+                <button
+                  key={notif.alertaId}
+                  type="button"
+                  className="header-notification-item"
+                  onClick={() => {
+                    setShowNotifications(false);
+                    navigate('/alertas');
+                  }}
+                >
                   <div className="header-notification-content">
-                    <span className="header-notification-title">{notif.title}</span>
-                    <span className="header-notification-message">{notif.message}</span>
+                    <span className="header-notification-title">{notif.titulo}</span>
+                    <span className="header-notification-message">{notif.mensaje}</span>
                   </div>
-                  <span className="header-notification-time">{notif.time}</span>
-                </div>
+                  <span className="header-notification-time">{formatRelativeTime(notif.fechaProgramada)}</span>
+                </button>
               ))
             )}
           </div>

@@ -11,6 +11,7 @@ interface IvaTabProps {
   ivaNeto: number;
   saldoAFavor: boolean;
   formatCurrency: (n: number) => string;
+  periodoLabel?: string;
   onVerDetalleDebito?: () => void;
   onVerDetalleCredito?: () => void;
 }
@@ -22,6 +23,7 @@ export const IvaTab: React.FC<IvaTabProps> = ({
   ivaNeto,
   saldoAFavor,
   formatCurrency,
+  periodoLabel,
   onVerDetalleDebito,
   onVerDetalleCredito
 }) => (
@@ -30,7 +32,7 @@ export const IvaTab: React.FC<IvaTabProps> = ({
       <div className="iva-card-content">
         <span className="iva-card-label">Ingresos gravados</span>
         <span className="iva-card-value">{formatCurrency(ingresos)}</span>
-        <span className="iva-card-sub">Período: Abril 2026</span>
+        <span className="iva-card-sub">Período: {periodoLabel ?? '—'}</span>
       </div>
     </Card>
     <Card variant="outlined" padding="md">
